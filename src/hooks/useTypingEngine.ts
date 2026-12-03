@@ -133,10 +133,12 @@ export function useTypingEngine() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Backspace') {
-        if (event.altKey) return
         event.preventDefault()
         dispatch({
-          type: event.ctrlKey || event.metaKey ? 'BACKSPACE_WORD' : 'BACKSPACE',
+          type:
+            event.ctrlKey || event.metaKey || event.altKey
+              ? 'BACKSPACE_WORD'
+              : 'BACKSPACE',
         })
         return
       }

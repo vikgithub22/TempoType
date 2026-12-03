@@ -1,17 +1,29 @@
+import { useEffect, useRef, useState } from 'react'
 import { Counter } from './components/Counter'
 import { ModeSelector } from './components/ModeSelector'
 import { Results } from './components/Results'
+import { SoundSelector } from './components/SoundSelector'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TypingArea } from './components/TypingArea'
 import { usePersonalBest } from './hooks/usePersonalBest'
 import { useTheme } from './hooks/useTheme'
 import { useTimer } from './hooks/useTimer'
 import { useTypingEngine } from './hooks/useTypingEngine'
+import { playKeySound, type SoundProfile } from './utils/sound'
 import { countCompletedWords } from './utils/stats'
 
 function App() {
   const { state, stats, restart, setMode, finish } = useTypingEngine()
   const { theme, toggle } = useTheme()
+  const [sound, setSound] = useState<SoundProfile>('off')
+  const prevTypedRef = useRef(state.typed)
+
+  useEffect(() => {
+    if (prevTypedRef.current !== state.typed) {
+      prevTypedRef.current = state.typed
+      playKeySound(sound)
+    }
+  }, [state.typed, sound])
   const elapsedMs = useTimer(
     state.status === 'running',
     state.startedAt,
@@ -46,7 +58,10 @@ function App() {
         <div className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 sm:block">
           <ModeSelector mode={state.mode} onChange={setMode} dimmed={false} />
         </div>
-        <ThemeToggle theme={theme} onToggle={toggle} />
+        <div className="flex items-center gap-3">
+          <SoundSelector value={sound} onChange={setSound} />
+          <ThemeToggle theme={theme} onToggle={toggle} />
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col px-6 pt-4 pb-16">

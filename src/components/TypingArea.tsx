@@ -113,6 +113,9 @@ export function TypingArea({ words, typed, active }: TypingAreaProps) {
     if (visibleY >= lineHeight * 2) {
       const next = Math.max(0, y - lineHeight)
       if (next !== scrollY) setScrollY(next)
+    } else if (visibleY < 0) {
+      const next = Math.max(0, y)
+      if (next !== scrollY) setScrollY(next)
     }
   }, [caretIndex, words, typed, scrollY])
 
