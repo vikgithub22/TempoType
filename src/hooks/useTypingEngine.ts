@@ -53,6 +53,19 @@ export function engineReducer(state: EngineState, action: EngineAction): EngineS
       }
     }
 
+    case 'BACKSPACE_WORD': {
+      if (state.status === 'finished' || state.typed.length === 0) {
+        return state.tabArmed ? { ...state, tabArmed: false } : state
+      }
+      const trimmed = state.typed.replace(/\s+$/, '')
+      const lastSpace = trimmed.lastIndexOf(' ')
+      return {
+        ...state,
+        typed: lastSpace === -1 ? '' : trimmed.slice(0, lastSpace + 1),
+        tabArmed: false,
+      }
+    }
+
     case 'CHAR': {
       if (state.status === 'finished') return state
       if (state.typed.length >= state.target.length) {
@@ -119,6 +132,15 @@ export function useTypingEngine() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Backspace') {
+        if (event.altKey) return
+        event.preventDefault()
+        dispatch({
+          type: event.ctrlKey || event.metaKey ? 'BACKSPACE_WORD' : 'BACKSPACE',
+        })
+        return
+      }
+
       if (event.ctrlKey || event.metaKey || event.altKey) return
 
       const current = stateRef.current
@@ -134,12 +156,6 @@ export function useTypingEngine() {
           event.preventDefault()
           restart(current.mode)
         }
-        return
-      }
-
-      if (event.key === 'Backspace') {
-        event.preventDefault()
-        dispatch({ type: 'BACKSPACE' })
         return
       }
 

@@ -79,3 +79,10 @@ body {
     animation: none !important;
   }
 }
+
+body { cursor: url("/cursor2.svg") 16 16, auto; }
+
+button,
+a {
+  cursor: pointer;
+}

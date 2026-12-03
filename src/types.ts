@@ -37,6 +37,7 @@ export type EngineState = {
 export type EngineAction =
   | { type: 'CHAR'; char: string; at: number }
   | { type: 'BACKSPACE' }
+  | { type: 'BACKSPACE_WORD' }
   | { type: 'TAB' }
   | { type: 'CLEAR_TAB' }
   | { type: 'APPEND_WORDS'; words: string[] }
